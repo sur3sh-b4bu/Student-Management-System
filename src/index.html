@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        input, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #28a745; color: white; cursor: pointer; grid-column: span 2; }
+        button:hover { background-color: #218838; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #f8f9fa; }
+        .delete-btn { background-color: #dc3545; border: none; color: white; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .delete-btn:hover { background-color: #c82333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Management System</h1>
+        
+        <form id="studentForm">
+            <input type="number" id="id" placeholder="Student ID" required>
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="number" id="age" placeholder="Age" required>
+            <input type="text" id="course" placeholder="Course" required>
+            <button type="submit">Add Student</button>
+        </form>
+
+        <hr>
+
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Course</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Data will be loaded here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const form = document.getElementById('studentForm');
+        const tableBody = document.querySelector('#studentTable tbody');
+
+        // Load students on page load
+        async function loadStudents() {
+            const resp = await fetch('/api/students');
+            const students = await resp.json();
+            tableBody.innerHTML = '';
+            students.forEach(s => {
+                const row = `<tr>
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.age}</td>
+                    <td>${s.course}</td>
+                    <td><button class="delete-btn" onclick="deleteStudent(${s.id})">Delete</button></td>
+                </tr>`;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                id: document.getElementById('id').value,
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                course: document.getElementById('course').value
+            };
+
+            await fetch('/api/students', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            form.reset();
+            loadStudents();
+        };
+
+        async function deleteStudent(id) {
+            if (confirm('Delete student ' + id + '?')) {
+                await fetch('/api/students?id=' + id, { method: 'DELETE' });
+                loadStudents();
+            }
+        }
+
+        loadStudents();
+    </script>
+</body>
+</html>
